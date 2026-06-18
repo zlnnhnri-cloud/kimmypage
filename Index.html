@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My oshi's website</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Dasar & Perbaikan Fitur Scroll-Snap */
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            height: 100%;
+            background-color: #111111;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            color: #f5f5f5;
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        /* --- LAPISAN EFEK FILM GRAIN (CINEMATIC OVERLAY) --- */
+        .film-grain {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200%;
+            /* Menggunakan SVG Data-URI murni untuk menghasilkan tekstur noise yang tajam dan ringan */
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            
+            /* Kepekatan bintik film (0.035 sangat direkomendasikan untuk tema gelap agar elegan) */
+            opacity: 0.035; 
+            
+            pointer-events: none;
+            z-index: 9999; /* Memastikan lapisan berada di paling atas objek visual */
+            
+            /* Menggerakkan noise secara konstan ala proyektor bioskop jadul */
+            animation: noiseMovement 0.2s steps(8) infinite;
+        }
+
+        /* Animasi translasi acak super cepat untuk mensimulasikan getaran bintik seluloid */
+        @keyframes noiseMovement {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-1%, -2%); }
+            20% { transform: translate(-3%, 1%); }
+            30% { transform: translate(2%, -4%); }
+            40% { transform: translate(-2%, 3%); }
+            50% { transform: translate(-3%, 2%); }
+            60% { transform: translate(3%, 0%); }
+            70% { transform: translate(0%, 2%); }
+            80% { transform: translate(1%, 4%); }
+            90% { transform: translate(-2%, 2%); }
+        }
+
+        /* Struktur Slide Utama */
+        .slide {
+            width: 100%;
+            height: 100vh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #111111;
+        }
+
+        /* --- SLIDE 1: Welcome & Slideshow (0.5 Detik) --- */
+        #slide1 {
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.25s ease-in-out;
+        }
+
+        /* Overlay gelap Slide 1 */
+        #slide1::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(17, 17, 17, 0.65);
+            z-index: 1;
+        }
+
+        /* Animasi Fade-in untuk kontainer teks Slide 1 */
+        .slide1-content {
+            position: relative;
+            z-index: 2;
+            animation: fadeInContent 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeInContent {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide1-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 400;
+            font-style: italic;
+            color: #e2c4b1; /* Warna Champagne Gold */
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-shadow: 0px 4px 15px rgba(0, 0, 0, 0.6);
+            
+            display: inline-block;
+            white-space: nowrap;
+            border-right: 2px solid #e2c4b1;
+            padding-right: 4px;
+            animation: blinkCaret 0.75s step-end infinite;
+        }
+
+        @keyframes blinkCaret {
+            from, to { border-color: transparent }
+            50% { border-color: #e2c4b1; }
+        }
+
+        .slide1-content p {
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #c39b9b; /* Warna Elegant Rose Gold */
+            font-weight: 300;
+        }
+
+        /* --- SLIDE 2: Photo Gallery (Deck Card Layout) --- */
+        #slide2 {
+            background: #161616;
+            border-top: 1px solid rgba(226, 196, 177, 0.1);
+            border-bottom: 1px solid rgba(226, 196, 177, 0.1);
+        }
+
+        #slide2 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 400;
+            margin-bottom: 50px;
+            color: #e2c4b1;
+            letter-spacing: 2px;
+        }
+
+        .card-deck {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 1100px;
+            padding: 10px;
+        }
+
+        .card {
+            background: #1d1d1d;
+            border-radius: 4px;
+            width: 280px;
+            height: 400px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s;
+            border: 1px solid rgba(226, 196, 177, 0.15);
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(195, 155, 155, 0.15);
+            border-color: #c39b9b;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 78%;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(20%);
+            transform: scale(1);
+            transition: filter 0.5s ease, transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+
+        .card:hover .card-img {
+            filter: grayscale(0%);
+            transform: scale(1.08);
+        }
+
+        .card-desc {
+            padding: 18px 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            font-style: italic;
+            color: #e2c4b1;
+            text-align: center;
+        }
+
+        /* --- SLIDE 3: The Muse & Inspiration (Editorial Magazine Layout) --- */
+        #slide3 {
+            background: #121212;
+            border-bottom: 1px solid rgba(226, 196, 177, 0.1);
+            padding: 60px 40px;
+        }
+
+        .muse-container {
+            display: flex;
+            max-width: 1050px;
+            width: 100%;
+            align-items: center;
+            gap: 60px;
+            text-align: left;
+        }
+
+        .muse-img-wrapper {
+            flex: 1;
+            overflow: hidden;
+            border: 1px solid rgba(226, 196, 177, 0.15);
+            padding: 12px;
+            background: #1a1a1a;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .muse-img {
+            width: 100%;
+            height: 480px;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(10%);
+            transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .muse-img-wrapper:hover .muse-img {
+            transform: scale(1.03);
+        }
+
+        .muse-text-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .muse-text-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            color: #e2c4b1;
+            font-weight: 400;
+            line-height: 1.3;
+            letter-spacing: 1px;
+        }
+
+        .muse-text-content p {
+            font-size: 0.95rem;
+            line-height: 1.9;
+            color: #a5a5a5;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- SLIDE 4: A Note From An Admirer (Puitis Blur Fade-In) --- */
+        #slide4 {
+            background: #0d0d0d;
+            border-bottom: 1px solid rgba(226, 196, 177, 0.1);
+        }
+
+        .lyric-container {
+            max-width: 850px;
+            padding: 0 20px;
+            opacity: 0;
+            filter: blur(15px);
+            transform: translateY(25px);
+            transition: opacity 1.8s ease, filter 1.8s ease, transform 1.8s ease;
+        }
+
+        .lyric-container.visible {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        .lyric-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.1rem;
+            font-style: italic;
+            color: #e2c4b1;
+            line-height: 1.7;
+            font-weight: 400;
+            text-shadow: 0 0 20px rgba(226, 196, 177, 0.08);
+        }
+
+        .lyric-sub {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: #c39b9b;
+            font-weight: 300;
+        }
+
+        /* --- SLIDE 5: Social Media Links & Slideshow --- */
+        #slide5 {
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.25s ease-in-out;
+        }
+
+        #slide5::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11, 11, 11, 0.75);
+            z-index: 1;
+        }
+
+        #slide5 h2, .social-container {
+            position: relative;
+            z-index: 2;
+        }
+
+        #slide5 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 400;
+            margin-bottom: 40px;
+            color: #e2c4b1;
+            letter-spacing: 2px;
+        }
+
+        .social-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 2px;
+            text-decoration: none;
+            color: #111111;
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: #e2c4b1;
+            border: 1px solid #e2c4b1;
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            background: transparent;
+            color: #e2c4b1;
+            transform: scale(1.02);
+        }
+
+        /* Wadah Audio Visualizer Pojok Kiri Bawah */
+        .visualizer-container {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            z-index: 100;
+            pointer-events: none;
+            background: rgba(17, 17, 17, 0.5);
+            padding: 10px 14px;
+            border-radius: 20px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(226, 196, 177, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsivitas Layar HP */
+        @media (max-width: 768px) {
+            .card-deck {
+                flex-direction: row;
+                gap: 12px;
+                overflow-x: auto;
+                width: 100%;
+                padding: 0 10px;
+                justify-content: flex-start;
+                -webkit-overflow-scrolling: touch;
+            }
+            .card {
+                width: 220px;
+                height: 320px;
+                flex-shrink: 0;
+            }
+            .slide1-content h1 {
+                font-size: 2.3rem;
+            }
+            .slide1-content p {
+                font-size: 0.75rem;
+                letter-spacing: 3px;
+            }
+            #slide2 h2, #slide5 h2 {
+                font-size: 1.8rem;
+                margin-bottom: 30px;
+            }
+            .visualizer-container {
+                bottom: 15px;
+                left: 15px;
+                padding: 8px 10px;
+            }
+            .muse-container {
+                flex-direction: column;
+                gap: 30px;
+                text-align: center;
+            }
+            .muse-img {
+                height: 340px;
+            }
+            .muse-text-content h3 {
+                font-size: 1.8rem;
+            }
+            .lyric-text {
+                font-size: 1.45rem;
+                line-height: 1.6;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="film-grain"></div>
+
+    <div class="visualizer-container">
+        <canvas id="audioVisualizer" width="55" height="28"></canvas>
+    </div>
+
+    <audio id="backsound" loop autoplay>
+        <source src="to the bone.mp3" type="audio/mpeg">
+    </audio>
+
+    <section class="slide" id="slide1">
+        <div class="slide1-content">
+            <h1 id="typingName">Kimmy</h1>
+            <p>The cutest hamster ever</p>
+        </div>
+    </section>
+
+    <section class="slide" id="slide2">
+        <h2>Who is she?</h2>
+        <div class="card-deck">
+            <div class="card">
+                <div class="card-img" style="background-image: url('kimmy6.jpg');"></div>
+                <div class="card-desc">Victoria</div>
+            </div>
+            <div class="card">
+                <div class="card-img" style="background-image: url('kimmy7.jpg');"></div>
+                <div class="card-desc">Kimberly</div>
+            </div>
+            <div class="card">
+                <div class="card-img" style="background-image: url('kimmy8.jpg');"></div>
+                <div class="card-desc">Lukitama</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide3">
+        <div class="muse-container">
+            <div class="muse-img-wrapper">
+                <div class="muse-img" style="background-image: url('kimmy9.jpg');"></div>
+            </div>
+            <div class="muse-text-content">
+                <h3>An Architecture of Grace</h3>
+                <p>There is a rare kind of grace that doesn’t require words to be understood. Like a masterpiece admired from afar, your presence brings a quiet warmth and an endless stream of inspiration. You are a reminder that some of the most beautiful things in life are meant to be appreciated simply for existing and bringing light into the world. Thanks a lot of someone who made you.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide4">
+        <div class="lyric-container">
+            <div class="lyric-text">
+                "Cause maybe the greatest love of all<br>Is who the eyes can't see yeah"
+            </div>
+            <div class="lyric-sub">Pamungkas</div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide5">
+        <h2>Connect With Kimmy</h2>
+        <div class="social-container">
+            <a href="https://www.tiktok.com/@jkt48.kimmy?_r=1&_t=ZS-97JaKKyTTcL" target="_blank" class="social-btn">TikTok</a>
+            <a href="https://www.instagram.com/jkt48.kimmy?igsh=MWZjb3B1dTRpY2Y0Mw==" target="_blank" class="social-btn">Instagram</a>
+            <a href="https://x.com/Kimmy_JKT48" target="_blank" class="social-btn">Twitter</a>
+        </div>
+    </section>
+
+    <script>
+        // --- 1. ENGINE AUTOMATIC PLAY MUSIK & AUDIO VISUALIZER ---
+        const audio = document.getElementById('backsound');
+        let audioContext, analyser, sourceNode;
+        let isVisualizerSetup = false;
+
+        function memicuAudioOtomatis() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            audio.play().then(() => {
+                initAudioVisualizer();
+                
+                document.removeEventListener('click', memicuAudioOtomatis);
+                document.removeEventListener('touchstart', memicuAudioOtomatis);
+                document.removeEventListener('scroll', memicuAudioOtomatis);
+                window.removeEventListener('wheel', memicuAudioOtomatis);
+            }).catch(error => {
+                console.log("Menunggu interaksi pertama untuk memutar audio...");
+            });
+        }
+
+        document.addEventListener('click', memicuAudioOtomatis);
+        document.addEventListener('touchstart', memicuAudioOtomatis);
+        document.addEventListener('scroll', memicuAudioOtomatis);
+        window.addEventListener('wheel', memicuAudioOtomatis);
+
+        function initAudioVisualizer() {
+            if (isVisualizerSetup) return;
+
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                
+                sourceNode = audioContext.createMediaElementSource(audio);
+                sourceNode.connect(analyser);
+                analyser.connect(audioContext.destination);
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                analyser.fftSize = 32; 
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+
+                const canvas = document.getElementById('audioVisualizer');
+                const canvasCtx = canvas.getContext('2d');
+
+                function renderFrame() {
+                    requestAnimationFrame(renderFrame);
+
+                    analyser.getByteFrequencyData(dataArray);
+                    canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    const barWidth = 4; 
+                    const barGap = 3;   
+                    const totalBars = 5; 
+                    
+                    const startX = (canvas.width - (totalBars * barWidth + (totalBars - 1) * barGap)) / 2;
+
+                    for (let i = 0; i < totalBars; i++) {
+                        const audioValue = dataArray[i + 1] || 0; 
+                        const heightPercentage = audioValue / 255;
+                        
+                        const barHeight = (heightPercentage * canvas.height * 0.85) + 2;
+
+                        const x = startX + i * (barWidth + barGap);
+                        const y = canvas.height - barHeight;
+
+                        canvasCtx.fillStyle = '#e2c4b1';
+                        canvasCtx.fillRect(x, y, barWidth, barHeight);
+                    }
+                }
+
+                renderFrame();
+                isVisualizerSetup = true;
+            } catch (e) {
+                console.log("Membuka lewat server lokal (Live Server) diperlukan untuk Web Audio API.");
+            }
+        }
+
+
+        // --- 2. SLIDESHOW BACKGROUND (SLIDE 1 & SLIDE 5 - JEDA 0.5 DETIK) ---
+        const images = [
+            'kimmy1.jpg',
+            'kimmy2.jpg',
+            'kimmy3.jpg',
+            'kimmy4.jpg',
+            'kimmy5.jpg'
+        ];
+
+        let currentIndex = 0;
+        const slide1 = document.getElementById('slide1');
+        const slide5 = document.getElementById('slide5');
+
+        function changeBackground() {
+            const currentImgUrl = `url('${images[currentIndex]}')`;
+            slide1.style.backgroundImage = currentImgUrl;
+            slide5.style.backgroundImage = currentImgUrl;
+            currentIndex = (currentIndex + 1) % images.length;
+        }
+
+        setInterval(changeBackground, 500);
+        changeBackground();
+
+
+        // --- 3. ANIMASI EFEK mengetik (WRITING EFFECT) DI SLIDE 1 ---
+        const nameElement = document.getElementById('typingName');
+        const textToType = nameElement.textContent;
+        nameElement.textContent = ""; 
+
+        let charIdx = 0;
+        function playTypewriter() {
+            if (charIdx < textToType.length) {
+                nameElement.textContent += textToType.charAt(charIdx);
+                charIdx++;
+                setTimeout(playTypewriter, 120); 
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(playTypewriter, 400);
+        });
+
+
+        // --- 4. INTERSECTION OBSERVER ENGINE (UNTUK SMOOTH FADE BLUR SLIDE 4) ---
+        const lyricContainer = document.querySelector('.lyric-container');
+        const observerOptions = {
+            root: null,
+            threshold: 0.25 
+        };
+
+        const lyricObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }, observerOptions);
+
+        if (lyricContainer) {
+            lyricObserver.observe(lyricContainer);
+        }
+    </script>
+</body>
+</html>
